@@ -1,15 +1,18 @@
 #!/usr/bin/env bash
 set -e
 
+# Resolve repo path (important)
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 echo "==> Updating system"
 sudo apt update
 
 echo "==> Installing base packages"
 sudo apt install -y \
-  neovim curl unzip build-essential \
+  neovim git curl unzip build-essential \
   ripgrep fd-find fzf htop
 
-echo "==> Fix fd naming"
+echo "==> Fix fd naming (Ubuntu uses fdfind)"
 grep -qxF 'alias fd=fdfind' ~/.bashrc || echo 'alias fd=fdfind' >>~/.bashrc
 
 echo "==> Enable fzf keybindings"
@@ -20,10 +23,10 @@ fi
 
 echo "==> Installing lazygit"
 LAZYGIT_VERSION=$(curl -s https://api.github.com/repos/jesseduffield/lazygit/releases/latest | grep -Po '"tag_name": "v\K[^"]*')
-curl -Lo lazygit.tar.gz "https://github.com/jesseduffield/lazygit/releases/latest/download/lazygit_${LAZYGIT_VERSION}_Linux_x86_64.tar.gz"
-tar xf lazygit.tar.gz lazygit
-sudo install lazygit /usr/local/bin
-rm lazygit lazygit.tar.gz
+curl -Lo /tmp/lazygit.tar.gz "https://github.com/jesseduffield/lazygit/releases/latest/download/lazygit_${LAZYGIT_VERSION}_Linux_x86_64.tar.gz"
+tar -C /tmp -xf /tmp/lazygit.tar.gz lazygit
+sudo install /tmp/lazygit /usr/local/bin
+rm -f /tmp/lazygit /tmp/lazygit.tar.gz
 
 echo "==> Installing Starship"
 if ! command -v starship &>/dev/null; then
@@ -33,27 +36,15 @@ fi
 grep -qxF 'eval "$(starship init bash)"' ~/.bashrc ||
   echo 'eval "$(starship init bash)"' >>~/.bashrc
 
-echo "==> Cloning repos"
+echo "==> Applying shell config"
+ln -sf "$REPO_DIR/.bashrc" ~/.bashrc
 
-# shell repo
-if [ ! -d "$HOME/shell" ]; then
-  git clone https://github.com/Teukufazariz/shell.git ~/shell
-fi
-
-# nvim repo
-if [ ! -d "$HOME/nvim" ]; then
-  git clone https://github.com/Teukufazariz/nvim.git ~/nvim
-fi
-
-echo "==> Linking shell config"
-if [ -f ~/shell/.bashrc ]; then
-  cat ~/shell/.bashrc >>~/.bashrc
-fi
-
-echo "==> Linking Neovim config"
+echo "==> Setting up Neovim config"
 mkdir -p ~/.config
-rm -rf ~/.config/nvim
-ln -s ~/nvim ~/.config/nvim
+
+if [ ! -d "$HOME/.config/nvim" ]; then
+  git clone https://github.com/Teukufazariz/nvim.git ~/.config/nvim
+fi
 
 echo "==> Installing LazyVim plugins"
 nvim --headless "+Lazy! sync" +qa
