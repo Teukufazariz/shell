@@ -28,14 +28,6 @@ tar -C /tmp -xf /tmp/lazygit.tar.gz lazygit
 sudo install /tmp/lazygit /usr/local/bin
 rm -f /tmp/lazygit /tmp/lazygit.tar.gz
 
-echo "==> Installing Starship"
-if ! command -v starship &>/dev/null; then
-  curl -sS https://starship.rs/install.sh | sh -s -- -y
-fi
-
-grep -qxF 'eval "$(starship init bash)"' ~/.bashrc ||
-  echo 'eval "$(starship init bash)"' >>~/.bashrc
-
 echo "==> Applying shell config"
 ln -sf "$REPO_DIR/.bashrc" ~/.bashrc
 
