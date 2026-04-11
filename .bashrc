@@ -7,6 +7,7 @@ alias ssh='TERM=xterm-256color ssh'
 alias sd="cd && cd \"\$(fd --type directory | fzf)\""
 alias scd="cd \"\$(fd --type directory | fzf)\""
 alias fd=fdfind
+alias l="lazygit"
 
 # Exports
 export EDITOR=nvim

@@ -28,25 +28,37 @@ sudo apt update
 echo "Installing base packages and services"
 sudo apt install -y \
   curl unzip build-essential xz-utils \
-  ripgrep fd-find fzf htop
+  ripgrep fd-find fzf btop ncdu
 
 echo "Installing Neovim"
-curl -LO https://github.com/neovim/neovim/releases/latest/download/nvim-linux-${ARCH_NVIM}.tar.gz
-sudo tar -C /opt -xzf nvim-linux-${ARCH_NVIM}.tar.gz
-sudo ln -sf /opt/nvim-linux-${ARCH_NVIM}/bin/nvim /usr/local/bin/nvim
-rm nvim-linux-${ARCH_NVIM}.tar.gz
+if ! command -v nvim &>/dev/null; then
+  curl -LO "https://github.com/neovim/neovim/releases/latest/download/nvim-linux-${ARCH_NVIM}.tar.gz"
+  sudo tar -C /opt -xzf "nvim-linux-${ARCH_NVIM}.tar.gz"
+  sudo ln -sf "/opt/nvim-linux-${ARCH_NVIM}/bin/nvim" /usr/local/bin/nvim
+  rm "nvim-linux-${ARCH_NVIM}.tar.gz"
+else
+  echo "Neovim already installed, skipping."
+fi
 
 echo "Installing lazygit"
-LAZYGIT_VERSION=$(curl -s https://api.github.com/repos/jesseduffield/lazygit/releases/latest | grep -Po '"tag_name": "v\K[^"]*')
-curl -Lo /tmp/lazygit.tar.gz "https://github.com/jesseduffield/lazygit/releases/latest/download/lazygit_${LAZYGIT_VERSION}_Linux_${ARCH_LAZYGIT}.tar.gz"
-tar -C /tmp -xf /tmp/lazygit.tar.gz lazygit
-sudo install /tmp/lazygit /usr/local/bin
-rm -f /tmp/lazygit /tmp/lazygit.tar.gz
+if ! command -v lazygit &>/dev/null; then
+  LAZYGIT_VERSION=$(curl -s https://api.github.com/repos/jesseduffield/lazygit/releases/latest | grep -Po '"tag_name": "v\K[^"]*')
+  curl -Lo /tmp/lazygit.tar.gz "https://github.com/jesseduffield/lazygit/releases/latest/download/lazygit_${LAZYGIT_VERSION}_Linux_${ARCH_LAZYGIT}.tar.gz"
+  tar -C /tmp -xf /tmp/lazygit.tar.gz lazygit
+  sudo install /tmp/lazygit /usr/local/bin
+  rm -f /tmp/lazygit /tmp/lazygit.tar.gz
+else
+  echo "lazygit already installed, skipping."
+fi
 
 echo "Installing ble.sh"
-curl -L https://github.com/akinomyoga/ble.sh/releases/download/nightly/ble-nightly.tar.xz | tar xJf - -C /tmp
-bash /tmp/ble-nightly/ble.sh --install ~/.local/share
-rm -rf /tmp/ble-nightly
+if [ ! -f ~/.local/share/blesh/ble.sh ]; then
+  curl -L https://github.com/akinomyoga/ble.sh/releases/download/nightly/ble-nightly.tar.xz | tar xJf - -C /tmp
+  bash /tmp/ble-nightly/ble.sh --install ~/.local/share
+  rm -rf /tmp/ble-nightly
+else
+  echo "ble.sh already installed, skipping."
+fi
 
 echo "Applying shell config"
 ln -sf "$REPO_DIR/.bashrc" ~/.bashrc
