@@ -27,6 +27,9 @@ sudo -u postgres psql -c "CREATE DATABASE aform OWNER aform;" || true
 
 echo "Preparing application directory"
 sudo mkdir -p /opt/aform
+# failsafe if the deploy.sh does not work
+sudo useradd --system --home /opt/aform --shell /usr/sbin/nologin aform || true
+sudo chown -R aform:aform /opt/aform
 
 echo "Running migrations"
 set -a && source /opt/aform/.env && set +a
