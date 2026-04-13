@@ -8,39 +8,15 @@ sudo apt update
 
 echo "Installing base packages and services"
 sudo apt install -y \
-  curl unzip build-essential \
-  ripgrep fd-find fzf htop \
-  postgresql redis-server rabbitmq-server nginx certbot \
-  python3-certbot-nginx
-
-echo "Installing Neovim"
-curl -LO https://github.com/neovim/neovim/releases/latest/download/nvim-linux-arm64.tar.gz
-sudo tar -C /opt -xzf nvim-linux-arm64.tar.gz
-sudo ln -sf /opt/nvim-linux-arm64/bin/nvim /usr/local/bin/nvim
-rm nvim-linux-arm64.tar.gz
-
-echo "Fixing fd naming"
-grep -qxF 'alias fd=fdfind' ~/.bashrc || echo 'alias fd=fdfind' >>~/.bashrc
-
-echo "Enabling fzf keybindings"
-if [ -f /usr/share/doc/fzf/examples/key-bindings.bash ]; then
-  grep -qxF 'source /usr/share/doc/fzf/examples/key-bindings.bash' ~/.bashrc ||
-    echo 'source /usr/share/doc/fzf/examples/key-bindings.bash' >>~/.bashrc
-fi
-
-echo "Installing lazygit for ARM64"
-LAZYGIT_VERSION=$(curl -s https://api.github.com/repos/jesseduffield/lazygit/releases/latest | grep -Po '"tag_name": "v\K[^"]*')
-curl -Lo /tmp/lazygit.tar.gz "https://github.com/jesseduffield/lazygit/releases/latest/download/lazygit_${LAZYGIT_VERSION}_Linux_arm64.tar.gz"
-tar -C /tmp -xf /tmp/lazygit.tar.gz lazygit
-sudo install /tmp/lazygit /usr/local/bin
-rm -f /tmp/lazygit /tmp/lazygit.tar.gz
+  postgresql redis-server rabbitmq-server \
+  nginx certbot python3-certbot-nginx
 
 echo "Testing the services"
 for svc in postgresql redis-server rabbitmq-server; do
-	if ! sudo systemctl is-active --quiet "$svc"; then
-		echo "ERROR: $svc is not running. Aborting."
-		exit 1
-	fi
+  if ! sudo systemctl is-active --quiet "$svc"; then
+    echo "ERROR: $svc is not running. Aborting."
+    exit 1
+  fi
 done
 
 # there should be an if else around here, if the service is not running then stop.
@@ -51,8 +27,6 @@ sudo -u postgres psql -c "CREATE DATABASE aform OWNER aform;" || true
 
 echo "Preparing application directory"
 sudo mkdir -p /opt/aform
-sudo useradd --system --home /opt/aform --shell /usr/sbin/nologin aform || true
-sudo chown -R aform:aform /opt/aform
 
 echo "Running migrations"
 set -a && source /opt/aform/.env && set +a
@@ -128,18 +102,6 @@ sudo ln -sf /etc/nginx/sites-available/aform /etc/nginx/sites-enabled/
 sudo rm -f /etc/nginx/sites-enabled/default
 sudo systemctl restart nginx
 
-echo "Applying shell config"
-ln -sf "$REPO_DIR/.bashrc" ~/.bashrc
-
-echo "Setting up Neovim config"
-mkdir -p ~/.config
-if [ ! -d "$HOME/.config/nvim" ]; then
-  git clone https://github.com/Teukufazariz/nvim.git ~/.config/nvim
-fi
-nvim --headless "+Lazy! sync" +qa
-
-echo "Automated setup complete"
-
 echo "Systemd activation"
 
 sudo systemctl enable --now aform-server aform-worker
@@ -149,4 +111,3 @@ sudo certbot --nginx -d group5-aform-riz.devopsinstitute.id
 
 sudo nginx -t
 sudo systemctl reload nginx
-
