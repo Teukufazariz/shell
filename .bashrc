@@ -12,6 +12,7 @@ alias l="lazygit"
 # Exports
 export EDITOR=nvim
 export VISUAL=nvim
+export SUDO_EDITOR=nvim
 export PATH=$PATH:/usr/local/go/bin
 
 # fzf keybindings

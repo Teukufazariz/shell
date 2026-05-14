@@ -51,15 +51,6 @@ else
   echo "lazygit already installed, skipping."
 fi
 
-echo "Installing ble.sh"
-if [ ! -f ~/.local/share/blesh/ble.sh ]; then
-  curl -L https://github.com/akinomyoga/ble.sh/releases/download/nightly/ble-nightly.tar.xz | tar xJf - -C /tmp
-  bash /tmp/ble-nightly/ble.sh --install ~/.local/share
-  rm -rf /tmp/ble-nightly
-else
-  echo "ble.sh already installed, skipping."
-fi
-
 echo "Applying shell config"
 ln -sf "$REPO_DIR/.bashrc" ~/.bashrc
 
